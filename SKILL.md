@@ -9,13 +9,14 @@ Three jobs. Work out which one the user wants:
 
 - **Setup** (first time, or "set up my daily briefing"): build the profile, show it, write today's issue, offer a schedule and the chat page.
 - **Run** ("today's briefing", or a scheduled run): write today's issue from the existing profile.
-- **Refresh profile** ("update my interests", or weekly): rebuild the profile from recent history, keeping the user's own edits.
+- **Refresh profile** ("update my interests", or the weekly scheduled run): bring the profile up to date with recent history, so hooks from finished projects fade out and new work shows up, keeping the user's own edits.
 
 Everything lives in a data folder, `~/.daily-briefing/` unless the user names another:
 
 ```
 ~/.daily-briefing/
   profile.md             the interest profile (the user may edit it)
+  profile-history/       earlier versions, one per refresh
   config.json            {"page": {"slug": "...", "url": "..."}}  (only once the chat page exists)
   briefings/YYYY-MM-DD.md
 ```
@@ -30,7 +31,14 @@ Everything lives in a data folder, `~/.daily-briefing/` unless the user names an
    - Two layers: **core** (their work) and **broaden** (fields next to it and plain general interest). A briefing with only the core layer is narrow; one with only general news is noise.
    - **Concrete hooks**, not categories. Not "interested in AI" but "sells on-prem GPU servers priced in USD, so watches NVIDIA supply, export controls and the USD/JPY rate". Each hook should tell a searcher what to look for and tell a reader why it matters.
    - Write topics only. Never put client or colleague names, email contents, prices from private quotes, internal figures, credentials or anything the user would not want in a web search query.
-4. On refresh: keep every line the user added or changed by hand (compare with the previous profile; when unsure, keep it), and say what you added or dropped.
+   - End every hook you write with `(seen YYYY-MM-DD)`, today's date. Lines in the "Who the reader is" and "Leave out" sections and the header fields carry no date.
+4. On refresh, start from the current `profile.md` and go line by line:
+   - **A hook with a date** (yours): if the history shows the topic is still active, move the date to today; you may sharpen the wording. If not, leave the date alone, and once it is more than 6 weeks old, remove the line.
+   - **A line without a date** (the user's own, or one they edited and stripped the date from): never remove or reword it. If nothing in the history relates to it, keep it and list it as possibly stale.
+   - **New work** in the history that no line covers: add a hook, dated today.
+   - Also update "Who the reader is" if their role has visibly changed.
+   - Save, then copy the previous version to `profile-history/YYYY-MM-DD.md` so a bad refresh can be undone.
+   - In your reply, list what you added, what you removed (and when each was last seen), and the user's own lines that look stale, asking whether to keep them.
 5. Show the profile to the user and ask them to correct it before the first issue. On a scheduled refresh nobody is there: write it and list the changes in your reply.
 
 ## 2. Write today's issue
@@ -51,8 +59,13 @@ Read only: besides the data folder (and the page), change no files and send noth
 
 Offer this after the first issue.
 
-- **Claude desktop app** (scheduled-tasks tools available): create a weekday task in the morning (for example `30 8 * * 1-5`) whose prompt is: "Use the daily-briefing skill to write today's issue (data folder: <path>)." Optionally a second task on Monday morning: "Use the daily-briefing skill to refresh my profile (data folder: <path>)." Tell the user runs happen while the app is open; a missed run starts on next launch.
-- **Command line only**: suggest a cron or Task Scheduler entry that runs `claude -p "Use the daily-briefing skill to write today's issue"` with the permissions it needs (web search, web fetch, writing the data folder). Let the user set it up.
+Two tasks, offered together: the daily issue, and a weekly profile refresh that runs before Monday's issue. Without the refresh the profile freezes on the day it was made, and hooks from finished projects keep pulling in news the user no longer needs.
+
+- **Claude desktop app** (scheduled-tasks tools available):
+  - Daily, weekday mornings (for example `30 8 * * 1-5`): "Use the daily-briefing skill to write today's issue (data folder: <path>)."
+  - Weekly, Monday half an hour earlier (for example `0 8 * * 1`): "Use the daily-briefing skill to refresh my profile (data folder: <path>)."
+  Tell the user runs happen while the app is open; a missed run starts on next launch.
+- **Command line only**: suggest cron or Task Scheduler entries that run `claude -p "Use the daily-briefing skill to write today's issue"` on weekdays and `claude -p "Use the daily-briefing skill to refresh my profile"` on Monday before it, with the permissions they need (web search, web fetch, reading `~/.claude/projects`, writing the data folder). Let the user set them up.
 
 ## 4. Optional: a page to read and chat on
 

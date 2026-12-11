@@ -11,7 +11,11 @@ How to write this file (Claude reads these notes; the user may delete them):
 - Topics only. No client or colleague names, no email contents, no private prices or internal figures.
   Personal traits belong here only when they change the briefing (the language to write in, the region).
   A hook that would reveal a confidential project: ask the reader before keeping it.
-- Keep it short enough to read in a minute. Lines the reader added by hand are kept on refresh.
+- Keep it short enough to read in a minute.
+- Dates. Every hook Claude writes ends with "(seen YYYY-MM-DD)": the last day the reader's history showed it.
+  The weekly refresh moves the date forward while the topic is still active, and drops the hook once it has
+  not been seen for 6 weeks, so hooks from finished projects fade out. A line without a date is the reader's
+  own: it is never dropped, only flagged when nothing in recent history relates to it.
 -->
 
 language: the language to write the briefing in (the one the reader uses with Claude)
@@ -25,14 +29,14 @@ One or two sentences: role, industry, what they make or sell, who their customer
 
 ## Core: their work
 
-- Hook: what to watch, and why it matters to them.
-- Hook: …
+- Hook: what to watch, and why it matters to them. (seen 2026-12-11)
+- Hook: … (seen 2026-12-11)
 - Market numbers worth a line every day (for example an exchange rate their prices depend on).
 
 ## Broaden: next to their work
 
-- Adjacent fields that shape their work in a year or two.
-- …
+- Adjacent fields that shape their work in a year or two. (seen 2026-12-11)
+- … (seen 2026-12-11)
 
 ## Broaden: the wider world
 

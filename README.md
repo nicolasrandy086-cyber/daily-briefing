@@ -15,6 +15,7 @@
 - **写"钩子"，不写分类。** 档案里不写"关注 AI"，而是写"卖本地部署用的 GPU 服务器，报价用美元，所以要看 NVIDIA 供货、出口管制和汇率"。速览挑得准，靠的就是这些具体的细节。
 - **只写真消息。** 每条都有真实来源链接，发布时间经过核对，不确定的不写，也不凑条数。
 - **能聊。** 网页上每条消息旁边有"问问"按钮，可以让 Claude 讲来龙去脉、讲和你有什么关系。
+- **会跟着你变。** 每条钩子都记着最后一次在对话里出现的日期。每周一自动更新档案：还在做的事刷新日期，新的工作补进来，6 周没再出现的钩子自动去掉，项目结束了就不会一直推旧话题。你自己写的行不会删，只会提醒你可能过时了。
 
 ## 安装
 
@@ -32,7 +33,7 @@ git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skil
 
 - 「帮我设置每日速览」：生成兴趣档案给你确认，写出今天第一期，然后问你要不要定时、要不要聊天网页
 - 「今天的速览」：按现有档案写今天这期
-- 「更新我的兴趣档案」：根据最近的对话重新生成档案，保留你手改过的内容
+- 「更新我的兴趣档案」：根据最近的对话更新档案，保留你手改过的内容（定时的话每周一自动跑）
 
 数据都放在 `~/.daily-briefing/`：
 
@@ -42,7 +43,7 @@ config.json             聊天网页的地址（设置了网页才有）
 briefings/YYYY-MM-DD.md 每天的速览
 ```
 
-**定时运行**：在 Claude 桌面 app 里，skill 会帮你建一个工作日早上的定时任务（app 开着时运行，错过的会在下次打开时补跑）。只用命令行的话，可以用 cron 或 Windows 任务计划程序运行 `claude -p "Use the daily-briefing skill to write today's issue"`。
+**定时运行**：在 Claude 桌面 app 里，skill 会帮你建两个定时任务：工作日早上写速览，每周一早上提前半小时更新兴趣档案（app 开着时运行，错过的会在下次打开时补跑）。只用命令行的话，可以用 cron 或 Windows 任务计划程序运行 `claude -p "Use the daily-briefing skill to write today's issue"` 和 `claude -p "Use the daily-briefing skill to refresh my profile"`。
 
 **聊天网页**：在 claude.ai 或 Claude app 里使用时，可以把速览发布成一个只有你自己能看的 artifact 页面。聊天用的是你自己账号的 Claude 额度，Claude 在聊天里不能上网，只根据速览内容和它自己的知识回答。
 
@@ -91,6 +92,7 @@ Claude Code との過去の会話を読み込み、あなたが何の仕事を�
 - **分類ではなく「フック」で書く。** 「AI に関心あり」ではなく「ドル建てでオンプレ GPU サーバーを販売しているので、NVIDIA の供給、輸出規制、為替を見る」。このくらい具体的だから、選ぶニュースの精度が上がります。
 - **事実だけ。** すべての項目に、その日見つけた出典リンクを付けます。公開日も確認し、不確かなものは載せません。件数合わせもしません。
 - **質問できる。** ページ上の各ニュースの横にある「聞く」ボタンから、経緯や自分への影響を Claude に聞けます。
+- **関心の変化についていく。** 各フックには、会話に最後に出てきた日付が付きます。毎週月曜にプロファイルを自動更新し、続いている話題は日付を更新、新しい仕事は追加、6 週間出てこないフックは削除します。終わったプロジェクトの話題がいつまでも届くことはありません。自分で書いた行は消さず、古くなっていそうなら知らせるだけです。
 
 ### インストールと使い方
 
@@ -102,9 +104,9 @@ Node.js 18 以上が必要です。Claude Code で次のように話しかけて
 
 - 「デイリーブリーフィングを設定して」：プロファイルを作って確認を求め、今日の 1 号目を書き、定期実行とチャットページを提案します
 - 「今日のブリーフィング」：今のプロファイルで今日の号を書きます
-- 「興味プロファイルを更新して」：最近の会話から作り直します。手で直した行は残します
+- 「興味プロファイルを更新して」：最近の会話から更新します。手で直した行は残します（定期実行なら毎週月曜に自動）
 
-データは `~/.daily-briefing/` に保存されます。Claude デスクトップアプリでは、平日の朝に自動で実行する定期タスクも作れます。
+データは `~/.daily-briefing/` に保存されます。Claude デスクトップアプリでは、平日朝の速報と、月曜朝のプロファイル更新を定期タスクにできます。
 
 ### プライバシー
 
@@ -128,10 +130,11 @@ Node.js 18 以上が必要です。Claude Code で次のように話しかけて
 - **Hooks, not categories.** "Sells on-prem GPU servers priced in USD, so watches NVIDIA supply, export controls and the exchange rate" instead of "interested in AI".
 - **Sourced and dated.** Every item links to a source found that day; nothing invented, no padding.
 - **Chat.** Each item has an Ask button on the page.
+- **Keeps up with you.** Each hook remembers when it last showed up in your sessions. A weekly refresh keeps active topics, adds new work, and drops hooks unseen for 6 weeks, so finished projects stop pulling in news. Lines you wrote yourself are never dropped, only flagged when they look stale.
 
 ![Briefing page: today's issue on the left, a chat panel on the right](docs/screenshot-en.png)
 
-Install: `git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skills/daily-briefing` (Node.js 18+). Then ask Claude Code to "set up my daily briefing". Data lives in `~/.daily-briefing/`. Transcripts and the profile never leave your machine; only topics go into web searches.
+Install: `git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skills/daily-briefing` (Node.js 18+). Then ask Claude Code to "set up my daily briefing"; it offers a weekday task for the issue and a Monday task that refreshes the profile. Data lives in `~/.daily-briefing/`. Transcripts and the profile never leave your machine; only topics go into web searches.
 
 Roadmap: server runs (Claude API + GitHub Actions or Cloudflare Workers), PDF by email, a podcast version via TTS, a self-hosted chat page, and tuning the profile from what you read and ask.
 
