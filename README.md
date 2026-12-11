@@ -1,8 +1,8 @@
 # daily-briefing
 
-**一份懂你的每日速览。** 这是一个 Claude Code skill：它先读你和 Claude Code 的对话记录，弄清你在做什么、关心什么，生成一份兴趣档案；之后每天早上上网搜集新消息，写成一份带来源链接的速览。速览里既有和你工作直接相关的消息，也有能拓宽眼界的消息。你还可以在一个网页上读速览，并随时和 Claude 聊其中任何一条。
+**把你和 Claude Code 的对话，变成一份只属于你的每日早报。** 这是一个 Claude Code skill：它先读你和 Claude Code 的对话记录，弄清你在做什么、关心什么，生成一份兴趣档案；之后每天早上上网搜集新消息，写成一份带来源链接的速览。速览里既有和你工作直接相关的消息，也有能拓宽眼界的消息。你还可以在一个网页上读速览，并随时和 Claude 聊其中任何一条。
 
-[English below](#english)
+[日本語](#japanese) · [English](#english)
 
 ![速览网页：左边是当天的速览，右边是和 Claude 聊天的面板](docs/screenshot.png)
 
@@ -38,7 +38,7 @@ git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skil
 
 ```
 profile.md              兴趣档案，可以直接改
-config.json             语言、聊天网页的地址
+config.json             聊天网页的地址（设置了网页才有）
 briefings/YYYY-MM-DD.md 每天的速览
 ```
 
@@ -48,7 +48,7 @@ briefings/YYYY-MM-DD.md 每天的速览
 
 ## 隐私
 
-- 对话记录和兴趣档案只留在你的电脑上。`collect-history.mjs` 只读本地文件，并会遮掉邮箱和像密钥的字符串。
+- 对话记录和兴趣档案只留在你的电脑上。`collect-history.mjs` 只读本地文件，会遮掉邮箱和像密钥的字符串；人名和公司名不会自动删除，由 Claude 写档案时把关，不写进档案。
 - 拿去网上搜索的只有话题，不会出现人名、客户名、邮件内容和内部数字。
 - 聊天网页默认只有你能看。网页里的 `reader.md`（给聊天助手的读者简介）只写话题。
 
@@ -74,11 +74,54 @@ page/index.html               聊天网页（界面跟随浏览器语言：中�
 
 ---
 
+<a id="japanese"></a>
+
+## 日本語
+
+**Claude Code の会話履歴から、あなた専用の朝刊を。**
+
+Claude Code との過去の会話を読み込み、あなたが何の仕事をしていて何に関心があるかを推測して、興味プロファイルを作る Claude Code スキルです。毎朝そのプロファイルをもとに Web を検索し、出典リンク付きのニュース速報を書きます。仕事に直結するニュースと、視野を広げるニュースの両方が入ります。Web ページ版では、各ニュースについて Claude とチャットできます。
+
+![ブリーフィングページ：左に今日の速報、右に Claude とのチャット](docs/screenshot-ja.png)
+
+### ふつうのニュースまとめとの違い
+
+- **キーワード登録が不要。** 興味プロファイルは、最近数週間の Claude Code の会話とプロジェクトの説明から自動で作られます。手直しするだけで使えます。
+- **2 層構成。** 仕事のニュースと、仕事の外で知っておくべきニュース。前者だけでは狭く、後者だけでは散漫になります。
+- **分類ではなく「フック」で書く。** 「AI に関心あり」ではなく「ドル建てでオンプレ GPU サーバーを販売しているので、NVIDIA の供給、輸出規制、為替を見る」。このくらい具体的だから、選ぶニュースの精度が上がります。
+- **事実だけ。** すべての項目に、その日見つけた出典リンクを付けます。公開日も確認し、不確かなものは載せません。件数合わせもしません。
+- **質問できる。** ページ上の各ニュースの横にある「聞く」ボタンから、経緯や自分への影響を Claude に聞けます。
+
+### インストールと使い方
+
+```bash
+git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skills/daily-briefing
+```
+
+Node.js 18 以上が必要です。Claude Code で次のように話しかけてください。
+
+- 「デイリーブリーフィングを設定して」：プロファイルを作って確認を求め、今日の 1 号目を書き、定期実行とチャットページを提案します
+- 「今日のブリーフィング」：今のプロファイルで今日の号を書きます
+- 「興味プロファイルを更新して」：最近の会話から作り直します。手で直した行は残します
+
+データは `~/.daily-briefing/` に保存されます。Claude デスクトップアプリでは、平日の朝に自動で実行する定期タスクも作れます。
+
+### プライバシー
+
+- 会話履歴とプロファイルは手元の PC から出ません。Web 検索に使うのはトピックだけで、人名、取引先、メールの内容、社内の数字は使いません。
+- チャットページは、初期状態ではあなたしか見られません。
+
+### 今後の拡張
+
+サーバーでの定期実行（Claude API + GitHub Actions / Cloudflare Workers）、PDF のメール配信、TTS を使ったポッドキャスト版、自前のチャットページ、読んだ内容に応じたプロファイルの自動調整。
+
+---
+
 <a id="english"></a>
 
 ## English
 
-**A daily briefing that knows what you care about.** This Claude Code skill reads your Claude Code conversation history to learn what you work on, builds an interest profile you can edit, and every morning writes a sourced news briefing: news that matters to your work, plus stories that broaden your view. Optionally it publishes a page where you read the issue and chat with Claude about any item.
+**Turn your Claude Code history into a personalized daily newspaper.** This Claude Code skill reads your Claude Code conversation history to learn what you work on, builds an interest profile you can edit, and every morning writes a sourced news briefing: news that matters to your work, plus stories that broaden your view. Optionally it publishes a page where you read the issue and chat with Claude about any item.
 
 - **No keyword setup.** The profile is drafted from your recent Claude Code sessions and project READMEs.
 - **Two layers.** Your work, and what is worth knowing beyond it.
