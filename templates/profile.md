@@ -1,0 +1,44 @@
+# Interest profile
+
+<!--
+How to write this file (Claude reads these notes; the user may delete them):
+- Two layers. "Core" is the reader's work. "Broaden" is what sits next to it and what any curious person in
+  their place would want to know. Both are needed: core alone is narrow, broaden alone is noise.
+- Write hooks, not categories. Each line says what to watch AND why it matters to this reader.
+    Weak:   - AI news
+    Strong: - Open-weight models that run on one or two workstation GPUs: they write explainers about running
+              models locally and sell the hardware for it.
+- Topics only. No client or colleague names, no email contents, no private prices or internal figures.
+- Keep it short enough to read in a minute. Lines the reader added by hand are kept on refresh.
+-->
+
+language: Chinese (Simplified)
+search languages: Chinese, English, Japanese
+region: lives and works in Japan
+timezone: Asia/Tokyo
+
+## Who the reader is
+
+One or two sentences: role, industry, what they make or sell, who their customers are.
+
+## Core: their work
+
+- Hook: what to watch, and why it matters to them.
+- Hook: …
+- Market numbers worth a line every day (for example an exchange rate their prices depend on).
+
+## Broaden: next to their work
+
+- Adjacent fields that shape their work in a year or two.
+- …
+
+## Broaden: the wider world
+
+- Tech and business: big-company moves, funding, new trends.
+- The country they live in: economy, society, daily life.
+- Their home region and world affairs that move markets or industries.
+- Simply interesting: science, odd new products and ideas.
+
+## Leave out
+
+- Topics the reader said they do not want (for example: celebrity news, sports scores).

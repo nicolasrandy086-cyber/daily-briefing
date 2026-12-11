@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily briefing</title>
+<meta name="claude:search" content="A personal daily news briefing laid out like a newspaper front page with a red masthead tab, a lead sentence and sections of short news items with source links. Beside it sits a chat panel where the reader can ask Claude about any item; each item has an Ask button that starts the question. Also known as a morning digest or news brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: calm, well-edited morning paper; facts first, no decoration.
+   IDEA: a newspaper front page with a reading-desk chat column beside it.
+   PICTURE: the masthead and lead sentence set large; the news itself is the picture.
+   COLOUR and TYPE: white, ink #121212, red #e3120b tab, slate #2e6f8e links, pale #e3ecf0 panel; Noto Serif SC 700 + Noto Sans SC.
+   LAYOUT: masthead full width, article column + sticky chat column; below 900px the chat becomes a bottom sheet. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5b6670,#9aa8b2);
+--rule:light-dark(#d9dee2,#2a3740);--red:#e3120b;--link:light-dark(#2e6f8e,#7fc0dd);
+--panel:light-dark(#e3ecf0,#172630);--card:light-dark(#ffffff,#1d2f3a);--me:light-dark(#121212,#e9eef1);--meink:light-dark(#fff,#10191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+.serif{font-family:"Noto Serif SC","Songti SC",serif}
+header{padding:0 max(5vw,16px);border-bottom:1px solid var(--rule)}
+.top{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.tab{background:var(--red);color:#fff;padding:22px 18px 10px;font:700 22px/1 "Noto Serif SC",serif;letter-spacing:.04em}
+.date{font:600 15px/1.4 inherit;color:var(--mute);padding-bottom:10px}
+.lede{max-width:1240px;margin:0;padding:22px 0 26px;font:700 clamp(24px,3.4vw,38px)/1.3 "Noto Serif SC",serif;text-wrap:balance}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);scrollbar-width:none}
+nav.scroll a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid var(--rule)}
+nav.scroll a:hover{border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px}
+article{padding:8px 0 80px;max-width:760px}
+article h2{font:700 24px/1.3 "Noto Serif SC",serif;margin:40px 0 14px;padding-top:12px;border-top:2px solid var(--ink)}
+article h2:first-child{margin-top:24px}
+article h3,article h4{font:700 18px/1.4 "Noto Serif SC",serif;margin:24px 0 8px}
+article p{margin:0 0 18px}
+article ul{margin:0 0 18px;padding-left:1.1em}
+article li{margin:0 0 12px;padding-left:2px}
+article strong{font-weight:700}
+article hr{border:0;border-top:1px solid var(--rule);margin:32px 0 16px}
+.note{font-size:14px;color:var(--mute)}
+.ask{font:500 12px/1 inherit;color:var(--link);background:none;border:1px solid currentColor;border-radius:99px;padding:4px 9px;margin-left:6px;cursor:pointer;vertical-align:2px;white-space:nowrap}
+.ask:hover{background:var(--link);color:var(--bg)}
+.ask:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+aside{position:sticky;top:16px;height:calc(100vh - 32px);margin-top:24px;display:flex;flex-direction:column;background:var(--panel);border-radius:6px;overflow:hidden}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.chead b{font:700 17px/1.2 "Noto Serif SC",serif}
+.chead button,.fab,.send{font:500 14px/1 inherit;border:0;border-radius:6px;cursor:pointer;min-height:36px;padding:0 12px}
+.chead button{background:none;color:var(--mute)}
+.log{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hint{font-size:14px;color:var(--mute)}
+.hint button{display:block;margin:8px 0 0;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;cursor:pointer;width:100%}
+.msg{padding:10px 12px;border-radius:8px;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--me);color:var(--meink);max-width:88%;white-space:pre-wrap}
+.msg.a{background:var(--card);border:1px solid var(--rule)}
+.msg.a p{margin:0 0 8px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:0 0 8px;padding-left:1.2em}.msg.a h4{margin:8px 0 4px;font-size:15px}
+.msg.err{color:var(--red);font-size:14px;background:none;padding:0 4px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule)}
+textarea{flex:1;resize:none;font:16px/1.5 inherit;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);height:64px}
+.send{background:var(--red);color:#fff;min-width:64px}
+.send.stop{background:var(--ink);color:var(--bg)}
+.fab{display:none}
+@media(max-width:900px){
+ .wrap{display:block}
+ aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:78vh;margin:0;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s;z-index:20}
+ aside.open{transform:none}
+ .fab{display:block;position:fixed;right:16px;bottom:16px;z-index:19;background:var(--red);color:#fff;min-height:48px;padding:0 18px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+ .chead .close{display:inline-block}
+}
+.close{display:none}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="tab" data-t="name"></div><div class="date" id="date"></div></div>
+  <p class="lede" id="lede"></p>
+</header>
+<nav class="scroll" id="nav"></nav>
+<div class="wrap">
+  <article id="art"><p class="note" data-t="loading"></p></article>
+  <aside id="chat">
+    <div class="chead"><b data-t="chatTitle"></b><span><button id="clear" type="button" data-t="clear"></button><button class="close" id="close" type="button" data-t="close"></button></span></div>
+    <div class="log" id="log"></div>
+    <form id="f"><textarea id="q"></textarea><button class="send" id="send" type="submit" data-t="send"></button></form>
+  </aside>
+</div>
+<button class="fab" id="fab" type="button" data-t="fab"></button>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- interface language: follows the viewer's browser ---------- */
+const STR = {
+  zh: { name: '每日速览', loading: '正在载入今天的速览…', failed: '今天的速览没有载入成功，请刷新页面再试。', chatTitle: '聊聊这期速览', clear: '清空', close: '收起', send: '发送', stop: '停止', fab: '和 Claude 聊聊',
+    placeholder: '问点什么，比如：这几条之间有什么联系？', nav: '栏目', ask: '问问', askQ: t => `展开讲讲「${t}」：来龙去脉、为什么重要，跟我有没有关系？`, thinking: '思考中…',
+    hint: '可以问任何一条的背景、影响，或者让我把几条串起来讲。每条旁边的「问问」也能直接开问。',
+    starters: ['今天这些消息里，跟我最相关的是哪几条？', '用三句话讲讲今天世界发生了什么', '挑一条我可能没注意到、但值得关注的'],
+    cut: '（回答被截断了，可以让我接着说。）', noChat: '这里暂时不能和 Claude 对话（需要在 claude.ai 上打开这个页面）。',
+    date: (y, m, d, w) => `${y} 年 ${m} 月 ${d} 日 ${w}`, reply: '用中文回答',
+    err: { not_granted: '没有获得使用 Claude 的许可，聊天不可用。', sampling_disabled: '这个账号暂时不能在页面里使用 Claude。', rate_limited: '问得太快或用量到上限了，稍等一会儿再试。', session_expired: '登录已过期，请刷新页面重新登录。', refused: '这个问题 Claude 没有回答，换个问法试试。', empty_completion: '没有得到回答，换个问法试试。', other: '连接出了问题，稍后再试。' } },
+  ja: { name: 'デイリーブリーフィング', loading: '今日のブリーフィングを読み込み中…', failed: '読み込めませんでした。ページを再読み込みしてください。', chatTitle: 'この号について話す', clear: 'クリア', close: '閉じる', send: '送信', stop: '停止', fab: 'Claude と話す',
+    placeholder: '質問をどうぞ（例：この2つのニュースはどう関係する？）', nav: 'セクション', ask: '聞く', askQ: t => `「${t}」について詳しく：経緯、なぜ重要か、私に関係あるか。`, thinking: '考え中…',
+    hint: 'どの記事の背景や影響でも聞けます。各記事の横の「聞く」からも質問できます。',
+    starters: ['今日の中で私に一番関係があるのは？', '今日の世界を3文でまとめて', '見落としがちだけど注目すべき1本は？'],
+    cut: '（回答が途中で切れました。「続けて」と送ってください。）', noChat: 'ここでは Claude と会話できません（claude.ai でこのページを開いてください）。',
+    date: (y, m, d, w) => `${y}年${m}月${d}日 ${w}`, reply: '日本語で答える',
+    err: { not_granted: 'Claude の利用が許可されていないため、チャットは使えません。', sampling_disabled: 'このアカウントではページから Claude を使えません。', rate_limited: '利用が集中しています。少し待ってから試してください。', session_expired: 'ログインの有効期限が切れました。再読み込みしてください。', refused: 'この質問には回答できませんでした。聞き方を変えてみてください。', empty_completion: '回答がありませんでした。聞き方を変えてみてください。', other: '接続に問題がありました。後でもう一度試してください。' } },
+  en: { name: 'Daily briefing', loading: "Loading today's briefing…", failed: "Today's briefing didn't load. Refresh the page to try again.", chatTitle: 'Talk about this issue', clear: 'Clear', close: 'Close', send: 'Send', stop: 'Stop', fab: 'Chat with Claude',
+    placeholder: 'Ask anything, e.g. how do these two stories connect?', nav: 'Sections', ask: 'Ask', askQ: t => `Tell me more about "${t}": the background, why it matters, and whether it affects me.`, thinking: 'Thinking…',
+    hint: 'Ask about the background or impact of any item, or have me connect a few. The Ask button beside each item starts a question.',
+    starters: ['Which of today\'s items matter most to me?', "Sum up today's world in three sentences", "Pick one story I might overlook but shouldn't"],
+    cut: '(The answer was cut short — ask me to continue.)', noChat: 'Chat is not available here (open this page on claude.ai).',
+    date: (y, m, d, w) => `${y}/${m}/${d} ${w}`, reply: 'Answer in English',
+    err: { not_granted: "Claude isn't allowed on this page, so chat is off.", sampling_disabled: "This account can't use Claude from pages.", rate_limited: 'Too many questions or usage limit reached; try again shortly.', session_expired: 'Your sign-in expired; refresh the page.', refused: "Claude didn't answer that; try asking differently.", empty_completion: 'No answer came back; try asking differently.', other: 'Connection problem; try again later.' } }
+};
+const lang = (navigator.language || 'en').toLowerCase();
+const T = STR[lang.slice(0, 2)] || STR.en;
+document.documentElement.lang = lang.slice(0, 2) in STR ? lang.slice(0, 2) : 'en';
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
+$('q').placeholder = T.placeholder; $('q').setAttribute('aria-label', T.placeholder);
+$('nav').setAttribute('aria-label', T.nav); $('chat').setAttribute('aria-label', T.chatTitle);
+document.title = T.name;
+
+/* ---------- the small Markdown subset the briefing uses ---------- */
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline = s => esc(s)
+  .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+function md(text, opts = {}) {
+  const out = [], lines = text.replace(/\r/g, '').split('\n');
+  let para = [], list = null, afterHr = false;
+  const flushP = () => { if (para.length) { out.push(`<p${afterHr ? ' class="note"' : ''}>${para.map(inline).join('<br>')}</p>`); para = []; } };
+  const flushL = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${inline(i)}</li>`).join('')}</${list.t}>`); list = null; } };
+  for (const raw of lines) {
+    const l = raw.trimEnd(); let m;
+    if (!l.trim()) { flushP(); flushL(); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
+      flushP(); flushL();
+      const lv = m[1].length;
+      if (lv === 1 && opts.doc) { opts.doc.title = m[2]; continue; }
+      if (lv === 2 && opts.doc) { const id = 's' + opts.doc.secs.length; opts.doc.secs.push([id, m[2]]); out.push(`<h2 id="${id}">${inline(m[2])}</h2>`); continue; }
+      out.push(`<h4>${inline(m[2])}</h4>`); continue;
+    }
+    if ((m = l.match(/^>\s?(.*)$/)) && opts.doc) { flushP(); flushL(); opts.doc.lede = (opts.doc.lede ? opts.doc.lede + ' ' : '') + m[1]; continue; }
+    if (/^-{3,}$/.test(l.trim())) { flushP(); flushL(); out.push('<hr>'); afterHr = true; continue; }
+    if ((m = l.match(/^\s*[-*]\s+(.*)$/)) || (m = l.match(/^\s*\d+[.)]\s+(.*)$/))) {
+      flushP(); const t = /^\s*\d/.test(l) ? 'ol' : 'ul';
+      if (!list || list.t !== t) { flushL(); list = { t, items: [] }; }
+      list.items.push(m[1]); continue;
+    }
+    flushL(); para.push(l.trim());
+  }
+  flushP(); flushL();
+  return out.join('');
+}
+
+/* ---------- the issue ---------- */
+let BRIEF = '', READER = '', DATEKEY = 'today', turns = [];
+const RULES = () => `You are the reader's news companion for today's issue of their daily briefing, given below.
+${READER ? `About the reader: ${READER}\n` : ''}
+How to answer:
+- ${T.reply} unless the reader writes in another language; then use theirs.
+- Be direct and conversational: the point first, then the detail. Usually under 250 words unless asked for more.
+- You may add background and interpretation from your own knowledge, but keep clear what the briefing says and what you are adding.
+- You cannot browse and do not know what happened after the briefing was written; say so when it matters and point to the source links.
+- Never invent numbers, quotes or sources.
+- Bold and lists are fine; no tables.
+
+<briefing>
+${BRIEF.slice(0, 60000)}
+</briefing>`;
+
+function render(text) {
+  BRIEF = text;
+  const doc = { secs: [], title: '', lede: '' };
+  $('art').innerHTML = md(text, { doc });
+  const dm = doc.title.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\s*[（(]?([^）)]*)[）)]?/);
+  if (dm) { DATEKEY = `${dm[1]}-${dm[2]}-${dm[3]}`; $('date').textContent = T.date(dm[1], dm[2], dm[3], dm[4] || ''); }
+  else $('date').textContent = doc.title;
+  document.title = doc.title || T.name;
+  $('lede').innerHTML = inline(doc.lede.replace(/^(一句话|一言で|In one line)\s*[:：]\s*/, ''));
+  $('nav').innerHTML = doc.secs.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('');
+  for (const el of $('art').querySelectorAll('li, p')) {
+    const s = el.querySelector(':scope > strong');
+    if (!s || el.classList.contains('note')) continue;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ask'; b.textContent = T.ask;
+    b.setAttribute('aria-label', `${T.ask}: ${s.textContent}`);
+    b.addEventListener('click', () => ask(T.askQ(s.textContent)));
+    s.after(b);
+  }
+  loadChat();
+}
+
+/* ---------- chat ---------- */
+const log = $('log'), q = $('q'), send = $('send'), aside = $('chat');
+let sample = null, ctl = null, busy = false;
+const KEY = () => 'brief-chat-' + DATEKEY;
+function save() { try { localStorage.setItem(KEY(), JSON.stringify(turns.slice(-30))); } catch (e) {} }
+function bubble(role, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'u' : 'a');
+  if (role === 'user') d.textContent = text; else d.innerHTML = md(text);
+  log.append(d); log.scrollTop = log.scrollHeight; return d;
+}
+function note(text) { const d = document.createElement('div'); d.className = 'msg err'; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; }
+function hint() {
+  log.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'hint'; h.textContent = T.hint;
+  for (const t of T.starters) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', () => ask(t)); h.append(b);
+  }
+  log.append(h);
+}
+function loadChat() {
+  try { turns = JSON.parse(localStorage.getItem(KEY()) || '[]'); } catch (e) { turns = []; }
+  if (!Array.isArray(turns)) turns = [];
+  if (!turns.length) hint(); else { log.innerHTML = ''; turns.forEach(t => bubble(t.role, t.content)); }
+}
+function setBusy(b) { busy = b; send.textContent = b ? T.stop : T.send; send.classList.toggle('stop', b); }
+
+async function ask(text) {
+  text = (text || '').trim();
+  if (!text || busy) return;
+  aside.classList.add('open');
+  if (!sample) { note(T.noChat); return; }
+  if (!turns.length) log.innerHTML = '';
+  q.value = '';
+  turns.push({ role: 'user', content: text }); bubble('user', text); save();
+  const out = bubble('assistant', ''); out.textContent = T.thinking;
+  ctl = new AbortController(); setBusy(true);
+  try {
+    const recent = turns.slice(-16);
+    while (recent.length && recent[0].role !== 'user') recent.shift();
+    const res = await sample([{ role: 'user', content: RULES() }, ...recent], {
+      cache: false, signal: ctl.signal, onText: u => { out.innerHTML = md(u.text); log.scrollTop = log.scrollHeight; }
+    });
+    out.innerHTML = md(res.text + (res.truncated ? '\n\n' + T.cut : ''));
+    turns.push({ role: 'assistant', content: res.text }); save();
+  } catch (e) {
+    if (e && e.text) { out.innerHTML = md(e.text); turns.push({ role: 'assistant', content: e.text }); save(); }
+    else { out.remove(); turns.pop(); save(); }
+    if (!e || e.code !== 'cancelled') note(T.err[e && e.code] || T.err.other);
+    if (e && ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e.code)) sample = null;
+  } finally { setBusy(false); }
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); if (busy) ctl?.abort(); else ask(q.value); });
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) ask(q.value); } });
+$('clear').addEventListener('click', () => { if (busy) ctl?.abort(); turns = []; save(); hint(); });
+$('fab').addEventListener('click', () => { aside.classList.add('open'); q.focus(); });
+$('close').addEventListener('click', () => aside.classList.remove('open'));
+
+fetch('reader.md', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { READER = t.trim().slice(0, 2000); }).catch(() => {});
+fetch('briefing.md', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(render)
+  .catch(() => { $('art').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.textContent = T.failed; $('art').append(p); });
+
+if (window.claude) claude.use('sample').then(s => { sample = s; }).catch(() => {});
+}
+</script>
+</body>
+</html>

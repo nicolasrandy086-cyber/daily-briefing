@@ -1,0 +1,70 @@
+---
+name: daily-briefing
+description: A personal morning news briefing that knows what you care about. Builds an interest profile from your Claude Code conversation history, then writes a sourced daily briefing that mixes news relevant to your work with stories that broaden your view; can run on a schedule and publish a page where you chat with Claude about the issue. Use when the user asks for a daily briefing, news digest or morning brief, wants to set one up or schedule it, wants today's issue, or wants to refresh or edit their interest profile.
+---
+
+# Daily briefing
+
+Three jobs. Work out which one the user wants:
+
+- **Setup** (first time, or "set up my daily briefing"): build the profile, show it, write today's issue, offer a schedule and the chat page.
+- **Run** ("today's briefing", or a scheduled run): write today's issue from the existing profile.
+- **Refresh profile** ("update my interests", or weekly): rebuild the profile from recent history, keeping the user's own edits.
+
+Everything lives in a data folder, `~/.daily-briefing/` unless the user names another:
+
+```
+~/.daily-briefing/
+  profile.md             the interest profile (the user may edit it)
+  config.json            {"language": "...", "page": {"slug": "...", "url": "..."}}  (page is optional)
+  briefings/YYYY-MM-DD.md
+```
+
+`SKILL_DIR` below means the folder this file is in.
+
+## 1. Build or refresh the profile
+
+1. Run `node SKILL_DIR/scripts/collect-history.mjs --days 21` and read the output. It lists, per project, the project's CLAUDE.md/README excerpt, session titles, what the user asked and what got done. It only reads local files.
+2. Also use what you already know about the user from memory or this conversation.
+3. Write `profile.md` following `SKILL_DIR/templates/profile.md`. What makes a briefing feel personal is in that template's notes; follow them closely:
+   - Two layers: **core** (their work) and **broaden** (fields next to it and plain general interest). A briefing with only the core layer is narrow; one with only general news is noise.
+   - **Concrete hooks**, not categories. Not "interested in AI" but "sells on-prem GPU servers priced in USD, so watches NVIDIA supply, export controls and the USD/JPY rate". Each hook should tell a searcher what to look for and tell a reader why it matters.
+   - Write topics only. Never put client or colleague names, email contents, prices from private quotes, internal figures, credentials or anything the user would not want in a web search query.
+4. On refresh: keep every line the user added or changed by hand (compare with the previous profile; when unsure, keep it), and say what you added or dropped.
+5. Show the profile to the user and ask them to correct it before the first issue. On a scheduled refresh nobody is there: write it and list the changes in your reply.
+
+## 2. Write today's issue
+
+1. Read `profile.md` and `config.json`. Write in the profile's language.
+2. Time window: from the previous working day's morning to now (on Monday, from Friday morning). Only items **published** in that window; check each publish date.
+3. Search widely and in parallel, in every language the profile lists, covering each core hook and each broaden area. Prefer primary sources and established outlets; use web fetch to read a story when the snippet is not enough.
+4. Choose. The bar is "would this person be glad to have known this today?". Include an item that is off their usual path when it is significant or genuinely interesting. No fixed count: write as many as clear the bar, and leave out a section that has nothing that day. Never pad.
+5. Every item needs a source link you actually found. Never invent facts, numbers, quotes or links; if unsure, leave it out. Numbers, dates and prices as the source gives them.
+6. Write in the format of `SKILL_DIR/templates/briefing-format.md`, exactly (the chat page parses it).
+7. Save to `briefings/YYYY-MM-DD.md` and put the full text in your reply.
+8. If `config.json` has a page, publish the new issue to it (section 4).
+
+Read only: besides the data folder (and the page), change no files and send nothing anywhere.
+
+## 3. Schedule it
+
+Offer this after the first issue.
+
+- **Claude desktop app** (scheduled-tasks tools available): create a weekday task in the morning (for example `30 8 * * 1-5`) whose prompt is: "Use the daily-briefing skill to write today's issue (data folder: <path>)." Optionally a second task on Monday morning: "Use the daily-briefing skill to refresh my profile." Tell the user runs happen while the app is open; a missed run starts on next launch.
+- **Command line only**: suggest a cron or Task Scheduler entry that runs `claude -p "Use the daily-briefing skill to write today's issue"` with the permissions it needs (web search, web fetch, writing the data folder). Let the user set it up.
+
+## 4. Optional: a page to read and chat on
+
+Only when the claude-artifacts tools are available (claude.ai / Claude apps). The page shows the issue, has section links, and a chat panel where the user asks Claude about any item (an "Ask" button sits beside each one). Chat runs on the viewer's own Claude account through the page's `sample` capability; it cannot browse, so it answers from the issue and its own knowledge.
+
+Setup:
+1. Copy `SKILL_DIR/page/index.html` into the data folder's `page/`, write today's issue there as `briefing.md`, and write `page/reader.md`: two or three sentences describing the reader for the chat assistant, topics only (no names, no clients), drawn from the profile.
+2. Publish the three files with `publish_files` (title "Daily briefing" or its translation, icon "news"), then `declare_capabilities` with `{"sample": {}}` on the new slug.
+3. Save the slug and url in `config.json`.
+
+Each day: call `list_files` on the slug, then `publish_files` with only `briefing.md` (default patch mode, so `index.html` and `reader.md` stay). If publishing fails, still save the issue locally and say why in the reply. Give the page url at the top of the reply.
+
+## Privacy
+
+- Transcripts and the profile stay on the user's machine. Only topics go into search queries, never names, clients, email text or internal numbers.
+- The chat page is private to its owner until they share it; `reader.md` is visible to anyone it is shared with, so it holds topics only.
