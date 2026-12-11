@@ -86,7 +86,7 @@ page/index.html               聊天网页（界面跟随浏览器语言：中�
 - **Sourced and dated.** Every item links to a source found that day; nothing invented, no padding.
 - **Chat.** Each item has an Ask button on the page.
 
-![Briefing page: today's issue on the left, a chat panel on the right](docs/screenshot.png)
+![Briefing page: today's issue on the left, a chat panel on the right](docs/screenshot-en.png)
 
 Install: `git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skills/daily-briefing` (Node.js 18+). Then ask Claude Code to "set up my daily briefing". Data lives in `~/.daily-briefing/`. Transcripts and the profile never leave your machine; only topics go into web searches.
 

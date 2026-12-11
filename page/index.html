@@ -6,48 +6,49 @@
 <title>Daily briefing</title>
 <meta name="claude:search" content="A personal daily news briefing laid out like a newspaper front page with a red masthead tab, a lead sentence and sections of short news items with source links. Beside it sits a chat panel where the reader can ask Claude about any item; each item has an Ask button that starts the question. Also known as a morning digest or news brief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
 /* VOICE: calm, well-edited morning paper; facts first, no decoration.
    IDEA: a newspaper front page with a reading-desk chat column beside it.
    PICTURE: the masthead and lead sentence set large; the news itself is the picture.
-   COLOUR and TYPE: white, ink #121212, red #e3120b tab, slate #2e6f8e links, pale #e3ecf0 panel; Noto Serif SC 700 + Noto Sans SC.
+   COLOUR and TYPE: white, ink #121212, red #e3120b tab, slate #2e6f8e links, pale #e3ecf0 panel; Noto Serif + Noto Sans (SC, or JP for Japanese).
    LAYOUT: masthead full width, article column + sticky chat column; below 900px the chat becomes a bottom sheet. */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--serif:"Noto Serif SC","Songti SC",serif;
 --bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5b6670,#9aa8b2);
 --rule:light-dark(#d9dee2,#2a3740);--red:#e3120b;--link:light-dark(#2e6f8e,#7fc0dd);
 --panel:light-dark(#e3ecf0,#172630);--card:light-dark(#ffffff,#1d2f3a);--me:light-dark(#121212,#e9eef1);--meink:light-dark(#fff,#10191e)}
+:root:lang(ja){--sans:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);overflow-x:clip}
 a{color:var(--link);text-underline-offset:2px}
-.serif{font-family:"Noto Serif SC","Songti SC",serif}
+.serif{font-family:var(--serif)}
 header{padding:0 max(5vw,16px);border-bottom:1px solid var(--rule)}
 .top{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
-.tab{background:var(--red);color:#fff;padding:22px 18px 10px;font:700 22px/1 "Noto Serif SC",serif;letter-spacing:.04em}
-.date{font:600 15px/1.4 inherit;color:var(--mute);padding-bottom:10px}
-.lede{max-width:1240px;margin:0;padding:22px 0 26px;font:700 clamp(24px,3.4vw,38px)/1.3 "Noto Serif SC",serif;text-wrap:balance}
+.tab{background:var(--red);color:#fff;padding:22px 18px 10px;font:700 22px/1 var(--serif);letter-spacing:.04em}
+.date{font:600 15px/1.4 var(--sans);color:var(--mute);padding-bottom:10px}
+.lede{max-width:1240px;margin:0;padding:22px 0 26px;font:700 clamp(24px,3.4vw,38px)/1.3 var(--serif);text-wrap:balance}
 nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);scrollbar-width:none}
 nav.scroll a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid var(--rule)}
 nav.scroll a:hover{border-color:var(--ink)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px}
 article{padding:8px 0 80px;max-width:760px}
-article h2{font:700 24px/1.3 "Noto Serif SC",serif;margin:40px 0 14px;padding-top:12px;border-top:2px solid var(--ink)}
+article h2{font:700 24px/1.3 var(--serif);margin:40px 0 14px;padding-top:12px;border-top:2px solid var(--ink)}
 article h2:first-child{margin-top:24px}
-article h3,article h4{font:700 18px/1.4 "Noto Serif SC",serif;margin:24px 0 8px}
+article h3,article h4{font:700 18px/1.4 var(--serif);margin:24px 0 8px}
 article p{margin:0 0 18px}
 article ul{margin:0 0 18px;padding-left:1.1em}
 article li{margin:0 0 12px;padding-left:2px}
 article strong{font-weight:700}
 article hr{border:0;border-top:1px solid var(--rule);margin:32px 0 16px}
 .note{font-size:14px;color:var(--mute)}
-.ask{font:500 12px/1 inherit;color:var(--link);background:none;border:1px solid currentColor;border-radius:99px;padding:4px 9px;margin-left:6px;cursor:pointer;vertical-align:2px;white-space:nowrap}
+.ask{font:500 12px/1 var(--sans);color:var(--link);background:none;border:1px solid currentColor;border-radius:99px;padding:4px 9px;margin-left:6px;cursor:pointer;vertical-align:2px;white-space:nowrap}
 .ask:hover{background:var(--link);color:var(--bg)}
 .ask:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 aside{position:sticky;top:16px;height:calc(100vh - 32px);margin-top:24px;display:flex;flex-direction:column;background:var(--panel);border-radius:6px;overflow:hidden}
 .chead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--rule)}
-.chead b{font:700 17px/1.2 "Noto Serif SC",serif}
-.chead button,.fab,.send{font:500 14px/1 inherit;border:0;border-radius:6px;cursor:pointer;min-height:36px;padding:0 12px}
+.chead b{font:700 17px/1.2 var(--serif)}
+.chead button,.fab,.send{font:500 14px/1 var(--sans);border:0;border-radius:6px;cursor:pointer;min-height:36px;padding:0 12px}
 .chead button{background:none;color:var(--mute)}
 .log{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .hint{font-size:14px;color:var(--mute)}
@@ -58,7 +59,7 @@ aside{position:sticky;top:16px;height:calc(100vh - 32px);margin-top:24px;display
 .msg.a p{margin:0 0 8px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:0 0 8px;padding-left:1.2em}.msg.a h4{margin:8px 0 4px;font-size:15px}
 .msg.err{color:var(--red);font-size:14px;background:none;padding:0 4px}
 form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule)}
-textarea{flex:1;resize:none;font:16px/1.5 inherit;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);height:64px}
+textarea{flex:1;resize:none;font:16px/1.5 var(--sans);padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);height:64px}
 .send{background:var(--red);color:#fff;min-width:64px}
 .send.stop{background:var(--ink);color:var(--bg)}
 .fab{display:none}
@@ -176,6 +177,9 @@ ${BRIEF.slice(0, 60000)}
 
 function render(text) {
   BRIEF = text;
+  // Fonts follow the language of the issue itself (Japanese text needs Japanese glyph forms).
+  const kana = (text.match(/[぀-ヿ]/g) || []).length, han = (text.match(/[一-鿿]/g) || []).length;
+  document.documentElement.lang = kana > han * 0.15 ? 'ja' : han > 50 ? 'zh' : 'en';
   const doc = { secs: [], title: '', lede: '' };
   $('art').innerHTML = md(text, { doc });
   const dm = doc.title.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\s*[（(]?([^）)]*)[）)]?/);
