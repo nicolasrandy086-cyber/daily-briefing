@@ -4,6 +4,10 @@
 
 [English below](#english)
 
+![速览网页：左边是当天的速览，右边是和 Claude 聊天的面板](docs/screenshot.png)
+
+<sub>速览网页：点任意一条旁边的「问问」，Claude 会讲来龙去脉和它跟你的关系。截图中涉及个人工作的内容已打码。</sub>
+
 ## 和一般的新闻摘要有什么不同
 
 - **不用自己填关键词。** 兴趣档案从你最近几周的 Claude Code 对话和项目说明里自动生成，你只需要改一改。
@@ -81,6 +85,8 @@ page/index.html               聊天网页（界面跟随浏览器语言：中�
 - **Hooks, not categories.** "Sells on-prem GPU servers priced in USD, so watches NVIDIA supply, export controls and the exchange rate" instead of "interested in AI".
 - **Sourced and dated.** Every item links to a source found that day; nothing invented, no padding.
 - **Chat.** Each item has an Ask button on the page.
+
+![Briefing page: today's issue on the left, a chat panel on the right](docs/screenshot.png)
 
 Install: `git clone https://github.com/nicolasrandy086-cyber/daily-briefing ~/.claude/skills/daily-briefing` (Node.js 18+). Then ask Claude Code to "set up my daily briefing". Data lives in `~/.daily-briefing/`. Transcripts and the profile never leave your machine; only topics go into web searches.
 
