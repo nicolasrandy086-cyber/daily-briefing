@@ -4,11 +4,15 @@
 //
 // Usage: node collect-history.mjs [--days 21] [--max-chars 80000]
 // Output (stdout, Markdown): per project, its intro file excerpt, session titles, your requests and
-// end-of-turn recaps. Emails, URLs with query strings and key-like strings are redacted.
+// end-of-turn recaps. Emails, URLs with query strings and key-like strings are redacted; names of people and
+// companies are NOT removed, so whoever writes the profile must leave them out.
 // Nothing leaves your machine: this script only reads local files and prints.
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+
+// Exit quietly when the reader stops early (e.g. piped into `head`).
+process.stdout.on("error", (e) => { if (e.code === "EPIPE") process.exit(0); throw e; });
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -41,6 +45,8 @@ const clean = (s) =>
     .replace(/\[Image[^\]]*\]/g, "[image]")
     .replace(/\s+/g, " ")
     .trim();
+// Messages written by tools or automation rather than typed by the user, e.g. <scheduled-task …>, <tool-use-id>.
+const AUTOMATED = /^<[a-z][\w-]*[\s>]/;
 const SKIP = ["Tool loaded", "[Request interrupted", "<task-notification>", "This session is being continued", "<side-sessions-event>", "Caveat:"];
 
 function userText(msg) {
@@ -72,6 +78,7 @@ for (const proj of fs.readdirSync(root)) {
   let cwd = "";
   let latest = 0;
   const sessions = [];
+  const seen = new Set(); // resumed or forked sessions repeat earlier messages
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".jsonl"))) {
     const file = path.join(dir, f);
     if (fs.statSync(file).mtime < since) continue;
@@ -91,11 +98,17 @@ for (const proj of fs.readdirSync(root)) {
       latest = Math.max(latest, +t);
       if (o.type === "user" && !o.isMeta && !o.isSidechain) {
         const txt = clean(userText(o.message));
-        if (txt && !SKIP.some((p) => txt.startsWith(p))) asks.push(clip(redact(txt), 300));
+        if (txt && !AUTOMATED.test(txt) && !SKIP.some((p) => txt.startsWith(p)) && !seen.has(txt)) {
+          seen.add(txt);
+          asks.push(clip(redact(txt), 300));
+        }
       }
       if (o.type === "assistant" && Array.isArray(o.message?.content)) {
         for (const p of o.message.content) {
-          if (p.type === "tool_use" && /wrap_up$/.test(p.name || "") && p.input?.recap) recaps.push(clip(redact(p.input.recap), 300));
+          if (p.type === "tool_use" && /wrap_up$/.test(p.name || "") && p.input?.recap && !seen.has(p.input.recap)) {
+            seen.add(p.input.recap);
+            recaps.push(clip(redact(p.input.recap), 300));
+          }
         }
       }
     }

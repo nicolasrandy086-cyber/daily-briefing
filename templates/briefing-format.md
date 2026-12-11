@@ -34,6 +34,8 @@ Rules:
 
 - The date in the title is `YYYY/M/D`; the page reads it from there.
 - "Must read" holds the few items that matter most; each is a paragraph, with sources on the next line.
+- A market number the profile asks for (an exchange rate, an index) is a list item in the section it belongs to,
+  value in the headline: `- **USD/JPY 161.69 (NY close, 12/10)**: up 0.5 yen on the day. ([Source](https://…))`.
 - Other sections are lists, one item per line. Name sections after the profile's areas and skip any with
   nothing worth reading that day.
 - The `---` and the note after it are optional.

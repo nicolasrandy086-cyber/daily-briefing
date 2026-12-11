@@ -16,7 +16,7 @@ Everything lives in a data folder, `~/.daily-briefing/` unless the user names an
 ```
 ~/.daily-briefing/
   profile.md             the interest profile (the user may edit it)
-  config.json            {"language": "...", "page": {"slug": "...", "url": "..."}}  (page is optional)
+  config.json            {"page": {"slug": "...", "url": "..."}}  (only once the chat page exists)
   briefings/YYYY-MM-DD.md
 ```
 
@@ -35,14 +35,15 @@ Everything lives in a data folder, `~/.daily-briefing/` unless the user names an
 
 ## 2. Write today's issue
 
-1. Read `profile.md` and `config.json`. Write in the profile's language.
-2. Time window: from the previous working day's morning to now (on Monday, from Friday morning). Only items **published** in that window; check each publish date.
-3. Search widely and in parallel, in every language the profile lists, covering each core hook and each broaden area. Prefer primary sources and established outlets; use web fetch to read a story when the snippet is not enough.
-4. Choose. The bar is "would this person be glad to have known this today?". Include an item that is off their usual path when it is significant or genuinely interesting. No fixed count: write as many as clear the bar, and leave out a section that has nothing that day. Never pad.
-5. Every item needs a source link you actually found. Never invent facts, numbers, quotes or links; if unsure, leave it out. Numbers, dates and prices as the source gives them.
-6. Write in the format of `SKILL_DIR/templates/briefing-format.md`, exactly (the chat page parses it).
-7. Save to `briefings/YYYY-MM-DD.md` and put the full text in your reply.
-8. If `config.json` has a page, publish the new issue to it (section 4).
+1. Read `profile.md` (and `config.json` if there is one). Write in the profile's language.
+2. Time window: from 08:00 on the previous working day, in the profile's timezone, to now (on Monday, from Friday 08:00). Convert each story's publish time to that timezone; a story that broke last evening in another timezone counts. Only items **published** in that window; check each publish date.
+3. Search widely and in parallel, in every language the profile lists, covering each core hook and each broaden area. Put the month and year in your queries and use the freshest search mode you have (with Claude Code's WebSearch, `mode: "extended"` when plain results come back old): ordinary searches often return last year's pages. Prefer primary sources and established outlets; use web fetch to read a story when the snippet is not enough.
+4. Read the previous issue or two in `briefings/`. Leave out stories already covered there unless something new happened; then write what changed.
+5. Choose. The bar is "would this person be glad to have known this today?". Include an item that is off their usual path when it is significant or genuinely interesting. No fixed count: write as many as clear the bar, and leave out a section that has nothing that day. Never pad.
+6. Every item needs a source link you actually found. Never invent facts, numbers, quotes or links; if unsure, leave it out. Numbers, dates and prices as the source gives them.
+7. Write in the format of `SKILL_DIR/templates/briefing-format.md`, exactly (the chat page parses it).
+8. Save to `briefings/YYYY-MM-DD.md` and put the full text in your reply.
+9. If `config.json` has a page, publish the new issue to it (section 4).
 
 Read only: besides the data folder (and the page), change no files and send nothing anywhere.
 
@@ -50,7 +51,7 @@ Read only: besides the data folder (and the page), change no files and send noth
 
 Offer this after the first issue.
 
-- **Claude desktop app** (scheduled-tasks tools available): create a weekday task in the morning (for example `30 8 * * 1-5`) whose prompt is: "Use the daily-briefing skill to write today's issue (data folder: <path>)." Optionally a second task on Monday morning: "Use the daily-briefing skill to refresh my profile." Tell the user runs happen while the app is open; a missed run starts on next launch.
+- **Claude desktop app** (scheduled-tasks tools available): create a weekday task in the morning (for example `30 8 * * 1-5`) whose prompt is: "Use the daily-briefing skill to write today's issue (data folder: <path>)." Optionally a second task on Monday morning: "Use the daily-briefing skill to refresh my profile (data folder: <path>)." Tell the user runs happen while the app is open; a missed run starts on next launch.
 - **Command line only**: suggest a cron or Task Scheduler entry that runs `claude -p "Use the daily-briefing skill to write today's issue"` with the permissions it needs (web search, web fetch, writing the data folder). Let the user set it up.
 
 ## 4. Optional: a page to read and chat on
@@ -58,13 +59,15 @@ Offer this after the first issue.
 Only when the claude-artifacts tools are available (claude.ai / Claude apps). The page shows the issue, has section links, and a chat panel where the user asks Claude about any item (an "Ask" button sits beside each one). Chat runs on the viewer's own Claude account through the page's `sample` capability; it cannot browse, so it answers from the issue and its own knowledge.
 
 Setup:
+0. If the artifacts server offers a `guide` tool, read what it asks you to read before a first publish.
 1. Copy `SKILL_DIR/page/index.html` into the data folder's `page/`, write today's issue there as `briefing.md`, and write `page/reader.md`: two or three sentences describing the reader for the chat assistant, topics only (no names, no clients), drawn from the profile.
 2. Publish the three files with `publish_files` (title "Daily briefing" or its translation, icon "news"), then `declare_capabilities` with `{"sample": {}}` on the new slug.
 3. Save the slug and url in `config.json`.
 
-Each day: call `list_files` on the slug, then `publish_files` with only `briefing.md` (default patch mode, so `index.html` and `reader.md` stay). If publishing fails, still save the issue locally and say why in the reply. Give the page url at the top of the reply.
+Each day: copy the new issue over `page/briefing.md`; call `list_files` (or `get_artifact`) on the slug for the current version; then `publish_files` with `slug`, `base_version` set to that version, and `files` holding only `{"as": "briefing.md", "path": "<data folder>/page/briefing.md"}` (default patch mode, so `index.html` and `reader.md` stay). If publishing fails, still save the issue locally and say why in the reply. Give the page url at the top of the reply.
 
 ## Privacy
 
 - Transcripts and the profile stay on the user's machine. Only topics go into search queries, never names, clients, email text or internal numbers.
+- `collect-history.mjs` removes emails and key-like strings, but not names of people or companies: leaving those out of the profile is your job.
 - The chat page is private to its owner until they share it; `reader.md` is visible to anyone it is shared with, so it holds topics only.

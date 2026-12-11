@@ -9,13 +9,15 @@ How to write this file (Claude reads these notes; the user may delete them):
     Strong: - Open-weight models that run on one or two workstation GPUs: they write explainers about running
               models locally and sell the hardware for it.
 - Topics only. No client or colleague names, no email contents, no private prices or internal figures.
+  Personal traits belong here only when they change the briefing (the language to write in, the region).
+  A hook that would reveal a confidential project: ask the reader before keeping it.
 - Keep it short enough to read in a minute. Lines the reader added by hand are kept on refresh.
 -->
 
-language: Chinese (Simplified)
-search languages: Chinese, English, Japanese
-region: lives and works in Japan
-timezone: Asia/Tokyo
+language: the language to write the briefing in (the one the reader uses with Claude)
+search languages: every language worth searching for this reader (their own, English, the local one)
+region: the country or city where they live and work
+timezone: IANA name, e.g. Europe/Berlin
 
 ## Who the reader is
 
