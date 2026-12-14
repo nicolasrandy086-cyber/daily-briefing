@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily briefing</title>
-<meta name="claude:search" content="A personal daily news briefing laid out like a newspaper front page with a red masthead tab, a lead sentence and sections of short news items with source links. Beside it sits a chat panel where the reader can ask Claude about any item; each item has an Ask button that starts the question. Also known as a morning digest or news brief.">
+<meta name="claude:search" content="A personal daily news briefing laid out like a newspaper front page with a red masthead tab, a lead sentence and sections of short news items with source links. Beside it sits a chat panel where the reader can ask Claude about any item; each item has an Ask button that starts the question. An Export PDF button saves a clean print version without the chat. Also known as a morning digest or news brief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
@@ -71,12 +71,27 @@ textarea{flex:1;resize:none;font:16px/1.5 var(--sans);padding:9px 11px;border:1p
  .chead .close{display:inline-block}
 }
 .close{display:none}
+.pdf{margin-left:auto;align-self:center;font:500 14px/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--rule);border-radius:99px;min-height:36px;padding:0 14px;cursor:pointer}
+.pdf:hover{border-color:var(--ink)}.pdf:disabled{opacity:.6;cursor:progress}
+.pstat{align-self:center;font-size:13px;color:var(--mute)}
+/* print version: built off-screen for the PDF, light only, no chat. The right padding absorbs glyphs the
+   canvas renderer draws a little wider than the browser laid them out. */
+.pdoc{--bg:#fff;--ink:#121212;--mute:#5b6670;--rule:#d9dee2;--link:#2e6f8e;color-scheme:light;text-spacing-trim:space-all;text-autospace:no-autospace;width:100%;background:#fff;color:#121212;font:16px/1.75 var(--sans);padding:0 28px 8px 0}
+.pdoc .ptop{display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid #d9dee2}
+.pdoc .ptab{background:#e3120b;color:#fff;padding:16px 14px 8px;font:700 20px/1 var(--serif);letter-spacing:.04em}
+.pdoc .pdate{font-size:14px;color:#5b6670;padding-bottom:8px}
+.pdoc .plede{margin:0;padding:16px 0 4px;font:700 24px/1.35 var(--serif)}
+.pdoc article{padding:0;max-width:none}
+.pdoc a{text-decoration:none;border-bottom:1px solid #9cc0d2}
+.pdoc article h2{margin:26px 0 12px}
+.pdoc article h2:first-child{margin-top:18px}
+@media print{nav.scroll,aside,.fab,.ask,.pdf,.pstat{display:none!important}.wrap{display:block}article{max-width:none;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><div class="tab" data-t="name"></div><div class="date" id="date"></div></div>
+  <div class="top"><div class="tab" data-t="name"></div><div class="date" id="date"></div><span class="pstat" id="pstat" role="status"></span><button class="pdf" id="pdf" type="button" data-t="pdf" hidden></button></div>
   <p class="lede" id="lede"></p>
 </header>
 <nav class="scroll" id="nav"></nav>
@@ -101,6 +116,7 @@ const STR = {
     starters: ['今天这些消息里，跟我最相关的是哪几条？', '用三句话讲讲今天世界发生了什么', '挑一条我可能没注意到、但值得关注的'],
     cut: '（回答被截断了，可以让我接着说。）', noChat: '这里暂时不能和 Claude 对话（需要在 claude.ai 上打开这个页面）。',
     date: (y, m, d, w) => `${y} 年 ${m} 月 ${d} 日 ${w}`, reply: '用中文回答',
+    pdf: '导出 PDF', making: '正在生成…', pdfOk: '已导出', pdfNo: '已取消', pdfLib: '排版工具没有载入，刷新后再试', pdfWait: '稍等一下再试', pdfErr: '导出失败，稍后再试',
     err: { not_granted: '没有获得使用 Claude 的许可，聊天不可用。', sampling_disabled: '这个账号暂时不能在页面里使用 Claude。', rate_limited: '问得太快或用量到上限了，稍等一会儿再试。', session_expired: '登录已过期，请刷新页面重新登录。', refused: '这个问题 Claude 没有回答，换个问法试试。', empty_completion: '没有得到回答，换个问法试试。', other: '连接出了问题，稍后再试。' } },
   ja: { name: 'デイリーブリーフィング', loading: '今日のブリーフィングを読み込み中…', failed: '読み込めませんでした。ページを再読み込みしてください。', chatTitle: 'この号について話す', clear: 'クリア', close: '閉じる', send: '送信', stop: '停止', fab: 'Claude と話す',
     placeholder: '質問をどうぞ（例：この2つのニュースはどう関係する？）', nav: 'セクション', ask: '聞く', askQ: t => `「${t}」について詳しく：経緯、なぜ重要か、私に関係あるか。`, thinking: '考え中…',
@@ -108,6 +124,7 @@ const STR = {
     starters: ['今日の中で私に一番関係があるのは？', '今日の世界を3文でまとめて', '見落としがちだけど注目すべき1本は？'],
     cut: '（回答が途中で切れました。「続けて」と送ってください。）', noChat: 'ここでは Claude と会話できません（claude.ai でこのページを開いてください）。',
     date: (y, m, d, w) => `${y}年${m}月${d}日 ${w}`, reply: '日本語で答える',
+    pdf: 'PDF で保存', making: '作成中…', pdfOk: '保存しました', pdfNo: 'キャンセルしました', pdfLib: 'レイアウト用のライブラリを読み込めませんでした。再読み込みしてください', pdfWait: '少し待ってから試してください', pdfErr: '保存できませんでした。後でもう一度試してください',
     err: { not_granted: 'Claude の利用が許可されていないため、チャットは使えません。', sampling_disabled: 'このアカウントではページから Claude を使えません。', rate_limited: '利用が集中しています。少し待ってから試してください。', session_expired: 'ログインの有効期限が切れました。再読み込みしてください。', refused: 'この質問には回答できませんでした。聞き方を変えてみてください。', empty_completion: '回答がありませんでした。聞き方を変えてみてください。', other: '接続に問題がありました。後でもう一度試してください。' } },
   en: { name: 'Daily briefing', loading: "Loading today's briefing…", failed: "Today's briefing didn't load. Refresh the page to try again.", chatTitle: 'Talk about this issue', clear: 'Clear', close: 'Close', send: 'Send', stop: 'Stop', fab: 'Chat with Claude',
     placeholder: 'Ask anything, e.g. how do these two stories connect?', nav: 'Sections', ask: 'Ask', askQ: t => `Tell me more about "${t}": the background, why it matters, and whether it affects me.`, thinking: 'Thinking…',
@@ -115,6 +132,7 @@ const STR = {
     starters: ['Which of today\'s items matter most to me?', "Sum up today's world in three sentences", "Pick one story I might overlook but shouldn't"],
     cut: '(The answer was cut short — ask me to continue.)', noChat: 'Chat is not available here (open this page on claude.ai).',
     date: (y, m, d, w) => `${y}/${m}/${d} ${w}`, reply: 'Answer in English',
+    pdf: 'Export PDF', making: 'Making PDF…', pdfOk: 'Saved', pdfNo: 'Cancelled', pdfLib: "The layout library didn't load; refresh and try again", pdfWait: 'Wait a moment and try again', pdfErr: "Couldn't export; try again later",
     err: { not_granted: "Claude isn't allowed on this page, so chat is off.", sampling_disabled: "This account can't use Claude from pages.", rate_limited: 'Too many questions or usage limit reached; try again shortly.', session_expired: 'Your sign-in expired; refresh the page.', refused: "Claude didn't answer that; try asking differently.", empty_completion: 'No answer came back; try asking differently.', other: 'Connection problem; try again later.' } }
 };
 const lang = (navigator.language || 'en').toLowerCase();
@@ -266,7 +284,52 @@ fetch('briefing.md', { cache: 'no-store' })
   .then(render)
   .catch(() => { $('art').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.textContent = T.failed; $('art').append(p); });
 
-if (window.claude) claude.use('sample').then(s => { sample = s; }).catch(() => {});
+/* ---------- PDF export: a print layout without the chat, saved through the downloads capability ---------- */
+const pdfBtn = $('pdf'), pstat = $('pstat');
+let downloads = null, exporting = false;
+const LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const loadLib = () => window.html2pdf ? Promise.resolve() : new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = () => no({ code: 'lib' }); document.head.append(s);
+});
+function buildPrint() {
+  const d = document.createElement('div'); d.className = 'pdoc';
+  d.innerHTML = `<div class="ptop"><span class="ptab">${esc(T.name)}</span><span class="pdate">${esc($('date').textContent)}</span></div><p class="plede">${$('lede').innerHTML}</p>`;
+  const a = $('art').cloneNode(true);
+  a.removeAttribute('id');
+  a.querySelectorAll('.ask').forEach(b => b.remove());
+  a.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  d.append(a); return d;
+}
+async function exportPdf() {
+  if (!downloads || exporting || !BRIEF) return;
+  exporting = true; pdfBtn.disabled = true; pdfBtn.textContent = T.making; pstat.textContent = '';
+  try {
+    await loadLib();
+    if (document.fonts) await document.fonts.ready;
+    const pdf = await html2pdf().set({
+      margin: [14, 14, 16, 14],
+      image: { type: 'jpeg', quality: 0.92 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['p', 'li', 'h2'] },
+      enableLinks: true
+    }).from(buildPrint()).toPdf().get('pdf');
+    const n = pdf.internal.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(140); pdf.text(`${i} / ${n}`, 105, 289, { align: 'center' }); }
+    await downloads.save({ filename: `${T.name}-${DATEKEY}.pdf`, data: pdf.output('blob') });
+    pstat.textContent = T.pdfOk;
+  } catch (e) {
+    const c = e && e.code;
+    pstat.textContent = c === 'declined' ? T.pdfNo : c === 'lib' ? T.pdfLib : c === 'rate_limited' ? T.pdfWait : T.pdfErr;
+    if (['unavailable', 'not_granted', 'capability_disabled', 'capability_removed', 'host_unavailable'].includes(c)) { downloads = null; pdfBtn.hidden = true; }
+  } finally { exporting = false; pdfBtn.disabled = false; pdfBtn.textContent = T.pdf; }
+}
+pdfBtn.addEventListener('click', exportPdf);
+
+if (window.claude) {
+  claude.use('sample').then(s => { sample = s; }).catch(() => {});
+  claude.use('downloads').then(d => { downloads = d; pdfBtn.hidden = !d; }).catch(() => {});
+}
 }
 </script>
 </body>

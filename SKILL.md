@@ -69,12 +69,12 @@ Two tasks, offered together: the daily issue, and a weekly profile refresh that 
 
 ## 4. Optional: a page to read and chat on
 
-Only when the claude-artifacts tools are available (claude.ai / Claude apps). The page shows the issue, has section links, and a chat panel where the user asks Claude about any item (an "Ask" button sits beside each one). Chat runs on the viewer's own Claude account through the page's `sample` capability; it cannot browse, so it answers from the issue and its own knowledge.
+Only when the claude-artifacts tools are available (claude.ai / Claude apps). The page shows the issue, has section links, an "Export PDF" button, and a chat panel where the user asks Claude about any item (an "Ask" button sits beside each one). Chat runs on the viewer's own Claude account through the page's `sample` capability; it cannot browse, so it answers from the issue and its own knowledge.
 
 Setup:
 0. If the artifacts server offers a `guide` tool, read what it asks you to read before a first publish.
 1. Copy `SKILL_DIR/page/index.html` into the data folder's `page/`, write today's issue there as `briefing.md`, and write `page/reader.md`: two or three sentences describing the reader for the chat assistant, topics only (no names, no clients), drawn from the profile.
-2. Publish the three files with `publish_files` (title "Daily briefing" or its translation, icon "news"), then `declare_capabilities` with `{"sample": {}}` on the new slug.
+2. Publish the three files with `publish_files` (title "Daily briefing" or its translation, icon "news"), then `declare_capabilities` with `{"sample": {}, "downloads": true}` on the new slug (`downloads` powers the page's "Export PDF" button: a clean print layout without the chat).
 3. Save the slug and url in `config.json`.
 
 Each day: copy the new issue over `page/briefing.md`; call `list_files` (or `get_artifact`) on the slug for the current version; then `publish_files` with `slug`, `base_version` set to that version, and `files` holding only `{"as": "briefing.md", "path": "<data folder>/page/briefing.md"}` (default patch mode, so `index.html` and `reader.md` stay). If publishing fails, still save the issue locally and say why in the reply. Give the page url at the top of the reply.

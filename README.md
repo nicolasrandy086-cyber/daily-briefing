@@ -15,6 +15,7 @@
 - **写"钩子"，不写分类。** 档案里不写"关注 AI"，而是写"卖本地部署用的 GPU 服务器，报价用美元，所以要看 NVIDIA 供货、出口管制和汇率"。速览挑得准，靠的就是这些具体的细节。
 - **只写真消息。** 每条都有真实来源链接，发布时间经过核对，不确定的不写，也不凑条数。
 - **能聊。** 网页上每条消息旁边有"问问"按钮，可以让 Claude 讲来龙去脉、讲和你有什么关系。
+- **能导出 PDF。** 网页上点「导出 PDF」，去掉聊天栏、重新排成 A4 阅读版，链接可点，带页码。
 - **会跟着你变。** 每条钩子都记着最后一次在对话里出现的日期。每周一自动更新档案：还在做的事刷新日期，新的工作补进来，6 周没再出现的钩子自动去掉，项目结束了就不会一直推旧话题。你自己写的行不会删，只会提醒你可能过时了。
 
 ## 安装
@@ -92,6 +93,7 @@ Claude Code との過去の会話を読み込み、あなたが何の仕事を�
 - **分類ではなく「フック」で書く。** 「AI に関心あり」ではなく「ドル建てでオンプレ GPU サーバーを販売しているので、NVIDIA の供給、輸出規制、為替を見る」。このくらい具体的だから、選ぶニュースの精度が上がります。
 - **事実だけ。** すべての項目に、その日見つけた出典リンクを付けます。公開日も確認し、不確かなものは載せません。件数合わせもしません。
 - **質問できる。** ページ上の各ニュースの横にある「聞く」ボタンから、経緯や自分への影響を Claude に聞けます。
+- **PDF で保存。** 「PDF で保存」を押すと、チャット欄を除いた A4 の読みやすいレイアウトで保存できます（リンク付き、ページ番号入り）。
 - **関心の変化についていく。** 各フックには、会話に最後に出てきた日付が付きます。毎週月曜にプロファイルを自動更新し、続いている話題は日付を更新、新しい仕事は追加、6 週間出てこないフックは削除します。終わったプロジェクトの話題がいつまでも届くことはありません。自分で書いた行は消さず、古くなっていそうなら知らせるだけです。
 
 ### インストールと使い方
@@ -130,6 +132,7 @@ Node.js 18 以上が必要です。Claude Code で次のように話しかけて
 - **Hooks, not categories.** "Sells on-prem GPU servers priced in USD, so watches NVIDIA supply, export controls and the exchange rate" instead of "interested in AI".
 - **Sourced and dated.** Every item links to a source found that day; nothing invented, no padding.
 - **Chat.** Each item has an Ask button on the page.
+- **PDF.** An Export PDF button saves a clean A4 version without the chat, with working links and page numbers.
 - **Keeps up with you.** Each hook remembers when it last showed up in your sessions. A weekly refresh keeps active topics, adds new work, and drops hooks unseen for 6 weeks, so finished projects stop pulling in news. Lines you wrote yourself are never dropped, only flagged when they look stale.
 
 ![Briefing page: today's issue on the left, a chat panel on the right](docs/screenshot-en.png)
