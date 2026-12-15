@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily briefing</title>
 <meta name="claude:search" content="A personal daily news briefing laid out like a newspaper front page with a red masthead tab, a lead sentence and sections of short news items with source links. Beside it sits a chat panel where the reader can ask Claude about any item; each item has an Ask button that starts the question. An Export PDF button saves a clean print version without the chat. Also known as a morning digest or news brief.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<script>
+if (location.protocol !== 'file:') {
+  const fonts = document.createElement('link');
+  fonts.rel = 'stylesheet';
+  fonts.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap';
+  document.head.append(fonts);
+}
+</script>
 <style>
 /* VOICE: calm, well-edited morning paper; facts first, no decoration.
    IDEA: a newspaper front page with a reading-desk chat column beside it.
@@ -87,6 +93,24 @@ textarea{flex:1;resize:none;font:16px/1.5 var(--sans);padding:9px 11px;border:1p
 .pdoc article h2:first-child{margin-top:18px}
 @media print{nav.scroll,aside,.fab,.ask,.pdf,.pstat{display:none!important}.wrap{display:block}article{max-width:none;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
+.local aside,.local .fab,.local .lede:empty,.local nav:empty{display:none}
+.local .wrap{display:block;max-width:960px}
+.local article{margin:auto;overflow-wrap:anywhere}
+#importer{max-width:760px;margin:24px auto;background:var(--panel);padding:16px 20px;border-radius:6px}
+#importer summary{cursor:pointer;font-weight:600}
+#importer textarea{display:block;width:100%;height:180px;margin:12px 0;resize:vertical}
+#importer input{max-width:100%;margin-top:12px}
+#importer .send{display:block;margin-left:auto}
+#importer p{margin:8px 0 0}
+@page{size:A4;margin:16mm}
+@media print{
+ #importer{display:none}
+ .local{color-scheme:light}
+ .local .wrap,.local header{padding:0}
+ .local .tab{color:var(--red);background:transparent;padding-left:0}
+ article h2{break-after:avoid}
+ article p,article li{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -96,6 +120,14 @@ textarea{flex:1;resize:none;font:16px/1.5 var(--sans);padding:9px 11px;border:1p
 </header>
 <nav class="scroll" id="nav"></nav>
 <div class="wrap">
+  <details id="importer" hidden open>
+    <summary id="importTitle"></summary>
+    <p class="hint" id="importHint"></p>
+    <input id="file" type="file" accept=".md,.txt,text/markdown,text/plain">
+    <textarea id="source" spellcheck="false"></textarea>
+    <button class="send" id="read" type="button"></button>
+    <p class="hint" role="status" id="importError"></p>
+  </details>
   <article id="art"><p class="note" data-t="loading"></p></article>
   <aside id="chat">
     <div class="chead"><b data-t="chatTitle"></b><span><button id="clear" type="button" data-t="clear"></button><button class="close" id="close" type="button" data-t="close"></button></span></div>
@@ -137,6 +169,13 @@ const STR = {
 };
 const lang = (navigator.language || 'en').toLowerCase();
 const T = STR[lang.slice(0, 2)] || STR.en;
+const local = location.protocol === 'file:';
+const readerLabels = {
+  zh: { title: '打开 ChatGPT 速览', hint: '选择本机文件，或粘贴 ChatGPT 给出的 Markdown 原文。点「复制提问」后，回到 ChatGPT 对话粘贴即可追问。', paste: '在这里粘贴 Markdown…', read: '阅读速览', error: '请检查文件内容。速览应以 # 标题和 YYYY/M/D 日期开头。', copy: '复制提问', copied: '已复制，请粘贴到 ChatGPT', manual: '请复制下面的内容到 ChatGPT' },
+  ja: { title: 'ChatGPT のブリーフィングを開く', hint: 'ファイルを選ぶか Markdown を貼り付けてください。質問をコピーしたら ChatGPT の会話に貼り付けてください。', paste: 'Markdown を貼り付ける…', read: '読む', error: '先頭に # とタイトル、YYYY/M/D の日付が必要です。', copy: '質問をコピー', copied: 'コピーしました。ChatGPT に貼り付けてください', manual: '以下をコピーして ChatGPT に貼り付けてください' },
+  en: { title: 'Open a ChatGPT briefing', hint: 'Choose a local file or paste the Markdown from ChatGPT. Use Copy question beside a story and paste it back into your chat.', paste: 'Paste Markdown here…', read: 'Read issue', error: 'Start with a # title and a YYYY/M/D date on the first line.', copy: 'Copy question', copied: 'Copied. Paste into ChatGPT.', manual: 'Copy this text into ChatGPT' }
+};
+const R = readerLabels[lang.slice(0, 2)] || readerLabels.en;
 document.documentElement.lang = lang.slice(0, 2) in STR ? lang.slice(0, 2) : 'en';
 for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
 $('q').placeholder = T.placeholder; $('q').setAttribute('aria-label', T.placeholder);
@@ -210,12 +249,22 @@ function render(text) {
     const s = el.querySelector(':scope > strong');
     if (!s || el.classList.contains('note')) continue;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ask'; b.textContent = T.ask;
-    b.setAttribute('aria-label', `${T.ask}: ${s.textContent}`);
-    b.addEventListener('click', () => ask(T.askQ(s.textContent)));
+    b.type = 'button'; b.className = 'ask'; b.textContent = local ? R.copy : T.ask;
+    b.setAttribute('aria-label', `${b.textContent}: ${s.textContent}`);
+    const question = T.askQ(s.textContent);
+    if (local) {
+      const urls = [...el.querySelectorAll('a')].map(a => a.href);
+      const context = [question, doc.title, el.textContent, ...urls].join('\n');
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(context);
+          $('pstat').textContent = R.copied;
+        } catch { window.prompt(R.manual, context); }
+      });
+    } else b.addEventListener('click', () => ask(question));
     s.after(b);
   }
-  loadChat();
+  if (!local) loadChat();
 }
 
 /* ---------- chat ---------- */
@@ -278,11 +327,42 @@ $('clear').addEventListener('click', () => { if (busy) ctl?.abort(); turns = [];
 $('fab').addEventListener('click', () => { aside.classList.add('open'); q.focus(); });
 $('close').addEventListener('click', () => aside.classList.remove('open'));
 
-fetch('reader.md', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { READER = t.trim().slice(0, 2000); }).catch(() => {});
-fetch('briefing.md', { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-  .then(render)
-  .catch(() => { $('art').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.textContent = T.failed; $('art').append(p); });
+if (local) {
+  document.body.classList.add('local');
+  $('art').replaceChildren();
+  $('importer').hidden = false;
+  $('importTitle').textContent = R.title;
+  $('importHint').textContent = R.hint;
+  $('source').placeholder = R.paste;
+  $('source').setAttribute('aria-label', R.paste);
+  $('file').setAttribute('aria-label', R.title);
+  $('read').textContent = R.read;
+  const openIssue = () => {
+    const text = $('source').value.trim().replace(/^```(?:markdown|md)?\s*\n([\s\S]*)\n```$/i, '$1').trim();
+    if (!/^#\s+.*\d{4}\/\d{1,2}\/\d{1,2}/.test(text)) {
+      $('importError').textContent = R.error;
+      return;
+    }
+    $('importError').textContent = $('pstat').textContent = '';
+    $('importer').open = false;
+    render(text);
+    $('pdf').hidden = false;
+  };
+  $('read').addEventListener('click', openIssue);
+  $('file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = '';
+    try { $('source').value = await file.text(); openIssue(); }
+    catch { $('importError').textContent = R.error; }
+  });
+} else {
+  fetch('reader.md', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { READER = t.trim().slice(0, 2000); }).catch(() => {});
+  fetch('briefing.md', { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(render)
+    .catch(() => { $('art').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.textContent = T.failed; $('art').append(p); });
+}
 
 /* ---------- PDF export: a print layout without the chat, saved through the downloads capability ---------- */
 const pdfBtn = $('pdf'), pstat = $('pstat');
@@ -324,9 +404,9 @@ async function exportPdf() {
     if (['unavailable', 'not_granted', 'capability_disabled', 'capability_removed', 'host_unavailable'].includes(c)) { downloads = null; pdfBtn.hidden = true; }
   } finally { exporting = false; pdfBtn.disabled = false; pdfBtn.textContent = T.pdf; }
 }
-pdfBtn.addEventListener('click', exportPdf);
+pdfBtn.addEventListener('click', local ? () => window.print() : exportPdf);
 
-if (window.claude) {
+if (!local && window.claude) {
   claude.use('sample').then(s => { sample = s; }).catch(() => {});
   claude.use('downloads').then(d => { downloads = d; pdfBtn.hidden = !d; }).catch(() => {});
 }
